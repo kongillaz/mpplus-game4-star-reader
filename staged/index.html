@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="นักอ่านเส้นแห่งดวงดาว (Treble Clef Rush) — เกมฝึกอ่านโน้ตบนบรรทัด 5 เส้น กุญแจซอล C4–G5 ใน 60 วินาที พร้อมเสียงสังเคราะห์โน้ตเดี่ยวและคะแนนปรับเทียบ 0–100">
+<title>นักอ่านเส้นแห่งดวงดาว — Treble Clef Rush</title>
+<style>
+  :root {
+    --sky-deep: #07101c;
+    --sky-mid: #0e1d33;
+    --sky-horizon: #182c48;
+    --obsidian: #0f1726;
+    --obsidian-soft: #162236;
+    --brass-bright: #f2d58a;
+    --brass-mid: #d4aa4f;
+    --brass-deep: #987126;
+    --brass-line: rgba(212, 170, 79, 0.32);
+    --brass-glow: rgba(242, 213, 138, 0.24);
+    --ivory-top: #fdf9ef;
+    --ivory-bottom: #f0e6ce;
+    --ivory-key-top: #fffdf7;
+    --ivory-key-bottom: #eae0c9;
+    --ink: #122033;
+    --ink-muted: #52627a;
+    --text-main: #f6f1e4;
+    --text-sub: #c6d0df;
+    --text-gold: #ecd086;
+    --ok-bg: #dcfce7;
+    --ok-edge: #16a34a;
+    --ok-text: #86efac;
+    --ok-ink: #14532d;
+    --err-bg: #fee2e2;
+    --err-edge: #dc2626;
+    --err-text: #fca5a5;
+    --err-ink: #7f1d1d;
+    --warn-amber: #f59e0b;
+    --warn-red: #ef4444;
+    --font-thai: 'Sarabun', 'Noto Sans Thai', 'Thonburi', 'Sukhumvit Set', 'Hiragino Sans', system-ui, -apple-system, sans-serif;
+    --font-serif: 'Georgia', 'Times New Roman', 'Noto Serif', 'Palatino', serif;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    background: var(--sky-deep);
+    color: var(--text-main);
+    font-family: var(--font-thai);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: clamp(10px, 2.5vw, 24px);
+    background:
+      radial-gradient(ellipse 90% 55% at 50% 0%, #1d3556 0%, #0e1c30 48%, #07101c 100%);
+    position: relative;
+  }
+
+  /* Pure SVG celestial backdrop layer */
+  .sky-backdrop {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.72;
+  }
+
+  .observatory-shell {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 720px;
+    background: linear-gradient(170deg, rgba(22, 34, 54, 0.94) 0%, rgba(12, 20, 34, 0.96) 100%);
+    border: 1px solid rgba(212, 170, 79, 0.45);
+    border-radius: 26px;
+    padding: clamp(14px, 3vw, 26px) clamp(12px, 3vw, 28px) clamp(16px, 3vw, 26px);
+    box-shadow:
+      0 26px 64px rgba(2, 6, 14, 0.72),
+      0 2px 0 rgba(255, 241, 198, 0.14) inset,
+      0 -1px 0 rgba(0, 0, 0, 0.5) inset;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  /* Subtle hairline inner observatory frame */
+  .observatory-shell::before {
+    content: '';
+    position: absolute;
+    inset: 7px;
+    border: 1px solid rgba(212, 170, 79, 0.16);
+    border-radius: 20px;
+    pointer-events: none;
+  }
+
+  /* Header */
+  .header-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: clamp(10px, 2vw, 16px);
+  }
+
+  .title-block {
+    text-align: left;
+    min-width: 0;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-serif);
+    font-size: clamp(10px, 2vw, 11px);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-gold);
+    margin-bottom: 3px;
+  }
+
+  h1 {
+    font-size: clamp(20px, 4.4vw, 28px);
+    font-weight: 700;
+    line-height: 1.18;
+    color: var(--text-main);
+    letter-spacing: 0.01em;
+  }
+
+  .subtitle {
+    font-size: clamp(12px, 2.3vw, 14px);
+    color: var(--text-sub);
+    margin-top: 2px;
+  }
+
+  .audio-toggle {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(212, 170, 79, 0.38);
+    background: rgba(9, 16, 28, 0.72);
+    color: var(--text-gold);
+    font-family: var(--font-thai);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, transform 0.14s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .audio-toggle:hover {
+    background: rgba(212, 170, 79, 0.14);
+    border-color: var(--brass-bright);
+  }
+
+  .audio-toggle:active {
+    transform: scale(0.96);
+  }
+
+  .audio-toggle[aria-pressed="false"] {
+    color: #93a3ba;
+    border-color: rgba(147, 163, 186, 0.35);
+  }
+
+  .audio-toggle svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+  }
+
+  /* Dedicated Clear Score & Timer Box */
+  .score-box {
+    background: rgba(7, 13, 24, 0.72);
+    border: 1px solid rgba(212, 170, 79, 0.32);
+    border-radius: 16px;
+    padding: clamp(10px, 2vw, 12px) clamp(12px, 2.5vw, 16px);
+    margin-bottom: clamp(12px, 2.2vw, 16px);
+  }
+
+  .score-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(6px, 2vw, 12px);
+    align-items: center;
+  }
+
+  .metric {
+    text-align: center;
+    padding: 2px 4px;
+    position: relative;
+  }
+
+  .metric + .metric::before {
+    content: '';
+    position: absolute;
+    left: calc(-0.5 * clamp(6px, 2vw, 12px));
+    top: 15%;
+    bottom: 15%;
+    width: 1px;
+    background: rgba(212, 170, 79, 0.18);
+  }
+
+  .metric-label {
+    font-size: clamp(10px, 2.1vw, 11.5px);
+    color: var(--text-sub);
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .metric-value {
+    font-family: var(--font-serif);
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(20px, 4.2vw, 26px);
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--text-main);
+    margin-top: 1px;
+  }
+
+  .metric-value.timer-value {
+    color: var(--brass-bright);
+  }
+
+  .metric-value.timer-value.warn {
+    color: var(--warn-amber);
+  }
+
+  .metric-value.timer-value.critical {
+    color: #f87171;
+  }
+
+  .metric-value.norm-value {
+    color: #7ee7b3;
+  }
+
+  .metric-unit {
+    font-family: var(--font-thai);
+    font-size: clamp(10px, 1.9vw, 11px);
+    font-weight: 400;
+    color: var(--text-sub);
+    margin-left: 2px;
+  }
+
+  .timer-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.09);
+    margin-top: 9px;
+    overflow: hidden;
+  }
+
+  .timer-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #b88a32 0%, #f2d58a 100%);
+    transform-origin: left center;
+    transform: scaleX(1);
+    transition: transform 0.25s linear, background 0.3s ease;
+  }
+
+  .timer-fill.warn {
+    background: linear-gradient(90deg, #d97706 0%, #fbbf24 100%);
+  }
+
+  .timer-fill.critical {
+    background: linear-gradient(90deg, #b91c1c 0%, #f87171 100%);
+  }
+
+  /* Engraved Antique Ivory Music Staff Plate */
+  .staff-stage {
+    position: relative;
+    background: linear-gradient(180deg, var(--ivory-top) 0%, var(--ivory-bottom) 100%);
+    border: 1.5px solid #c9a456;
+    border-radius: 18px;
+    padding: clamp(8px, 2vw, 14px) clamp(10px, 2.5vw, 20px);
+    margin-bottom: clamp(10px, 2vw, 14px);
+    box-shadow:
+      0 14px 30px rgba(3, 8, 16, 0.45),
+      0 0 0 4px rgba(212, 170, 79, 0.14),
+      inset 0 2px 10px rgba(130, 102, 42, 0.14);
+    transition: box-shadow 0.22s ease, border-color 0.22s ease;
+    overflow: hidden;
+  }
+
+  .staff-stage.flash-correct {
+    border-color: #22c55e;
+    box-shadow:
+      0 14px 30px rgba(3, 8, 16, 0.45),
+      0 0 0 4px rgba(34, 197, 94, 0.28),
+      inset 0 0 24px rgba(34, 197, 94, 0.16);
+  }
+
+  .staff-stage.flash-wrong {
+    border-color: #dc2626;
+    box-shadow:
+      0 14px 30px rgba(3, 8, 16, 0.45),
+      0 0 0 4px rgba(220, 38, 38, 0.26),
+      inset 0 0 24px rgba(220, 38, 38, 0.14);
+    animation: gentleShake 0.26s ease;
+  }
+
+  @keyframes gentleShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+
+  .staff-caption-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: clamp(10.5px, 2vw, 12px);
+    color: #6b5a36;
+    margin-bottom: 2px;
+    font-weight: 600;
+  }
+
+  .staff-mode-pill {
+    font-family: var(--font-serif);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #7c6230;
+  }
+
+  #musicStaff {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: clamp(132px, 27vw, 188px);
+    overflow: visible;
+  }
+
+  .note-anim-in {
+    animation: notePop 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes notePop {
+    from { opacity: 0.75; transform: scale(0.92); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* End-of-round summary banner integrated cleanly inside stage */
+  .round-summary {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(170deg, rgba(14, 24, 42, 0.97) 0%, rgba(9, 16, 29, 0.98) 100%);
+    color: var(--text-main);
+    padding: clamp(14px, 3vw, 22px);
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    border-radius: inherit;
+    animation: fadeInSummary 0.16s ease-out;
+  }
+
+  .round-summary.visible {
+    display: flex;
+  }
+
+  @keyframes fadeInSummary {
+    from { opacity: 0.92; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .summary-title {
+    font-size: clamp(15px, 3.2vw, 18px);
+    font-weight: 700;
+    color: var(--brass-bright);
+  }
+
+  .summary-score-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .summary-big {
+    font-family: var(--font-serif);
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(36px, 8vw, 48px);
+    font-weight: 700;
+    line-height: 1;
+    color: #7ee7b3;
+  }
+
+  .summary-denom {
+    font-family: var(--font-serif);
+    font-size: clamp(16px, 3.5vw, 20px);
+    color: var(--text-sub);
+  }
+
+  .summary-detail {
+    font-size: clamp(12px, 2.5vw, 14px);
+    color: var(--text-sub);
+    line-height: 1.45;
+  }
+
+  .summary-detail strong {
+    color: var(--text-main);
+  }
+
+  /* Feedback Strip */
+  .feedback-bar {
+    min-height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: clamp(14px, 2.9vw, 16px);
+    font-weight: 600;
+    color: var(--text-sub);
+    margin-bottom: clamp(10px, 2vw, 14px);
+    padding: 0 8px;
+    line-height: 1.35;
+  }
+
+  .feedback-bar.is-ok {
+    color: var(--ok-text);
+  }
+
+  .feedback-bar.is-err {
+    color: var(--err-text);
+  }
+
+  .feedback-bar.is-end {
+    color: var(--brass-bright);
+  }
+
+  /* 7-Key Tactile Musical Deck (left-to-right C–B piano sequence on ALL viewports) */
+  .keys-container {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: clamp(5px, 1.4vw, 10px);
+    margin-bottom: clamp(14px, 2.6vw, 18px);
+  }
+
+  .key-btn {
+    position: relative;
+    min-height: clamp(66px, 13vw, 88px);
+    border-radius: 12px 12px 16px 16px;
+    border: 1px solid #c9b994;
+    border-bottom: 5px solid #b39b69;
+    background: linear-gradient(180deg, var(--ivory-key-top) 0%, var(--ivory-key-bottom) 100%);
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 2px;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.34);
+    transition: transform 0.1s ease, box-shadow 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .key-btn .key-letter {
+    font-family: var(--font-serif);
+    font-size: clamp(20px, 4.2vw, 28px);
+    font-weight: 700;
+    line-height: 1.05;
+  }
+
+  .key-btn .key-sol {
+    font-family: var(--font-thai);
+    font-size: clamp(10px, 2vw, 12px);
+    font-weight: 600;
+    color: var(--ink-muted);
+    letter-spacing: 0.03em;
+  }
+
+  .key-btn .key-th {
+    font-family: var(--font-thai);
+    font-size: clamp(9.5px, 1.8vw, 11px);
+    color: #7c6f53;
+    line-height: 1;
+  }
+
+  .key-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: var(--brass-mid);
+    border-bottom-color: var(--brass-deep);
+    box-shadow: 0 9px 20px rgba(212, 170, 79, 0.25);
+  }
+
+  .key-btn:active:not(:disabled) {
+    transform: translateY(3px);
+    border-bottom-width: 2px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  .key-btn:focus-visible {
+    outline: 3px solid var(--brass-bright);
+    outline-offset: 2px;
+  }
+
+  .key-btn:disabled {
+    opacity: 0.44;
+    cursor: not-allowed;
+    filter: saturate(0.6);
+  }
+
+  .key-btn.correct {
+    background: linear-gradient(180deg, #dcfce7 0%, #86efac 100%) !important;
+    border-color: #16a34a !important;
+    border-bottom-color: #15803d !important;
+    color: var(--ok-ink) !important;
+    box-shadow: 0 0 18px rgba(74, 222, 128, 0.55) !important;
+    transform: translateY(2px);
+  }
+
+  .key-btn.correct .key-sol,
+  .key-btn.correct .key-th {
+    color: #166534 !important;
+  }
+
+  .key-btn.wrong {
+    background: linear-gradient(180deg, #fee2e2 0%, #fca5a5 100%) !important;
+    border-color: #dc2626 !important;
+    border-bottom-color: #991b1b !important;
+    color: var(--err-ink) !important;
+    box-shadow: 0 0 14px rgba(239, 68, 68, 0.45) !important;
+    transform: translateY(2px);
+  }
+
+  .key-btn.wrong .key-sol,
+  .key-btn.wrong .key-th {
+    color: #991b1b !important;
+  }
+
+  /* Primary & Secondary Controls */
+  .actions-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .gold-action-btn {
+    min-height: 48px;
+    padding: 0 32px;
+    font-size: clamp(15px, 3vw, 17px);
+    font-weight: 700;
+    font-family: var(--font-thai);
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f3d991 0%, #cfa143 100%);
+    color: #171206;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(212, 170, 79, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    transition: transform 0.14s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .gold-action-btn:hover {
+    filter: brightness(1.06);
+    transform: translateY(-2px);
+    box-shadow: 0 11px 26px rgba(242, 213, 138, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+  }
+
+  .gold-action-btn:active {
+    transform: translateY(1px);
+  }
+
+  .gold-action-btn:focus-visible {
+    outline: 3px solid #fff3c7;
+    outline-offset: 2px;
+  }
+
+  .ghost-action-btn {
+    min-height: 44px;
+    padding: 0 22px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: var(--font-thai);
+    border-radius: 999px;
+    border: 1px solid rgba(212, 170, 79, 0.38);
+    background: rgba(10, 18, 30, 0.68);
+    color: var(--text-gold);
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ghost-action-btn:hover {
+    background: rgba(212, 170, 79, 0.14);
+    border-color: var(--brass-bright);
+  }
+
+  .ghost-action-btn[hidden],
+  .gold-action-btn[hidden] {
+    display: none;
+  }
+
+  .hint-footer {
+    margin-top: clamp(10px, 2vw, 14px);
+    text-align: center;
+    font-size: 11.5px;
+    color: #93a3ba;
+    line-height: 1.4;
+  }
+
+  .hint-kb {
+    display: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hint-kb {
+      display: inline;
+    }
+  }
+
+  /* Compact phones (390px) tuning */
+  @media (max-width: 440px) {
+    .observatory-shell {
+      border-radius: 20px;
+      padding: 14px 10px 16px;
+    }
+    .observatory-shell::before {
+      inset: 5px;
+      border-radius: 15px;
+    }
+    .score-metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 8px;
+    }
+    .metric:nth-child(3)::before {
+      display: none;
+    }
+    .keys-container {
+      gap: 4px;
+    }
+    .key-btn {
+      min-height: 68px;
+      border-radius: 10px 10px 13px 13px;
+    }
+    .key-btn .key-th {
+      display: none;
+    }
+  }
+
+  /* Tablet / Desktop generous stage */
+  @media (min-width: 900px) {
+    .observatory-shell {
+      max-width: 760px;
+    }
+  }
+</style>
+</head>
+<body>
+  <!-- Lightweight Celestial Constellation Background (pure inline SVG, zero images/network) -->
+  <svg class="sky-backdrop" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <g stroke="#d4aa4f" stroke-opacity="0.14" stroke-width="1" fill="none">
+      <circle cx="720" cy="460" r="390"/>
+      <circle cx="720" cy="460" r="560" stroke-dasharray="4 10"/>
+      <path d="M120 190 L240 130 L345 198 L415 112"/>
+      <path d="M1045 155 L1145 205 L1255 135 L1335 210"/>
+      <path d="M165 690 L280 620 L375 715"/>
+      <path d="M1080 695 L1185 635 L1295 720"/>
+    </g>
+    <g fill="#f5e3b0">
+      <circle cx="120" cy="190" r="2.2" opacity="0.7"/>
+      <circle cx="240" cy="130" r="2.6" opacity="0.85"/>
+      <circle cx="345" cy="198" r="1.8" opacity="0.55"/>
+      <circle cx="415" cy="112" r="2.1" opacity="0.7"/>
+      <circle cx="1045" cy="155" r="2.1" opacity="0.75"/>
+      <circle cx="1145" cy="205" r="2.5" opacity="0.85"/>
+      <circle cx="1255" cy="135" r="1.9" opacity="0.65"/>
+      <circle cx="1335" cy="210" r="2.3" opacity="0.75"/>
+      <circle cx="165" cy="690" r="1.8" opacity="0.55"/>
+      <circle cx="280" cy="620" r="2.4" opacity="0.75"/>
+      <circle cx="375" cy="715" r="2" opacity="0.6"/>
+      <circle cx="1080" cy="695" r="2" opacity="0.6"/>
+      <circle cx="1185" cy="635" r="2.4" opacity="0.7"/>
+      <circle cx="1295" cy="720" r="1.9" opacity="0.55"/>
+      <circle cx="560" cy="84" r="1.4" opacity="0.5"/>
+      <circle cx="885" cy="96" r="1.6" opacity="0.55"/>
+      <circle cx="72" cy="430" r="1.5" opacity="0.45"/>
+      <circle cx="1370" cy="455" r="1.7" opacity="0.5"/>
+      <circle cx="640" cy="810" r="1.4" opacity="0.45"/>
+      <circle cx="820" cy="835" r="1.8" opacity="0.5"/>
+    </g>
+  </svg>
+
+  <main
+    class="observatory-shell"
+    id="gameRoot"
+    data-game-id="treble-clef-rush"
+    data-game-title="นักอ่านเส้นแห่งดวงดาว"
+    data-active="false"
+    data-raw-score="0"
+    data-correct-count="0"
+    data-wrong-count="0"
+    data-total-attempts="0"
+    data-normalized-score="0"
+    data-time-left="60"
+  >
+    <header class="header-row">
+      <div class="title-block">
+        <div class="eyebrow">✦ MPPLUS • Treble Clef Rush</div>
+        <h1>นักอ่านเส้นแห่งดวงดาว</h1>
+        <p class="subtitle">บรรทัด 5 เส้น • กุญแจซอล (C4–G5)</p>
+      </div>
+      <button
+        type="button"
+        class="audio-toggle"
+        id="audioToggle"
+        aria-pressed="true"
+        aria-label="เปิดหรือปิดเสียงโน้ต"
+      >
+        <svg id="audioIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path id="audioWaves" d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <span id="audioLabel">เสียงเปิด</span>
+      </button>
+    </header>
+
+    <!-- Clear Score Box -->
+    <section class="score-box" aria-label="สรุปเวลาและคะแนน">
+      <div class="score-metrics">
+        <div class="metric">
+          <div class="metric-label">เวลาที่เหลือ</div>
+          <div class="metric-value timer-value" id="timeCount">60<span class="metric-unit">วิ</span></div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">คะแนนดิบ</div>
+          <div class="metric-value" id="scoreVal">0</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">คะแนนรอบนี้</div>
+          <div class="metric-value norm-value" id="normScoreVal">0<span class="metric-unit">/100</span></div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">ถูก / พลาด</div>
+          <div class="metric-value" id="attemptVal">0<span class="metric-unit"> / 0</span></div>
+        </div>
+      </div>
+      <div class="timer-track" aria-hidden="true">
+        <div class="timer-fill" id="timerFill"></div>
+      </div>
+    </section>
+
+    <!-- Antique Ivory Music Staff Plate -->
+    <section class="staff-stage" id="staffStage" aria-label="บรรทัด 5 เส้นกุญแจซอล">
+      <div class="staff-caption-row" style="gap: 8px; flex-wrap: nowrap;">
+        <span id="staffStatusLabel" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">ตัวอย่างเส้น G • กุญแจซอล</span>
+        <span class="staff-mode-pill" style="white-space: nowrap; flex-shrink: 0;">12 Notes</span>
+      </div>
+
+      <svg id="musicStaff" viewBox="0 0 420 132" role="img" aria-label="บรรทัด 5 เส้นแสดงโน้ตบนกุญแจซอล">
+        <!-- Subtle brass corner registration ticks -->
+        <g stroke="#b89242" stroke-opacity="0.45" stroke-width="1.2" fill="none">
+          <path d="M8 18 L8 8 L18 8"/>
+          <path d="M402 8 L412 8 L412 18"/>
+          <path d="M8 114 L8 124 L18 124"/>
+          <path d="M402 124 L412 124 L412 114"/>
+        </g>
+
+        <!-- 5 Staff lines (exact original Y coordinates: 35, 47, 59, 71, 83; 12px spacing) -->
+        <g stroke="#1d2c42" stroke-width="1.8" stroke-linecap="round">
+          <line x1="26" y1="35" x2="394" y2="35"/>
+          <line x1="26" y1="47" x2="394" y2="47"/>
+          <line x1="26" y1="59" x2="394" y2="59"/>
+          <line x1="26" y1="71" x2="394" y2="71"/>
+          <line x1="26" y1="83" x2="394" y2="83"/>
+        </g>
+
+        <!-- Start barline & authentic double end barline -->
+        <line x1="26" y1="35" x2="26" y2="83" stroke="#1d2c42" stroke-width="2"/>
+        <line x1="388" y1="35" x2="388" y2="83" stroke="#1d2c42" stroke-width="1.6"/>
+        <line x1="394" y1="35" x2="394" y2="83" stroke="#1d2c42" stroke-width="3.6"/>
+
+        <!-- Hand-crafted pure SVG vector Treble Clef (centered accurately on G4 line y=71) -->
+        <g id="trebleClef" fill="none" stroke="#132136" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <!-- Main G-clef scroll spiraling around (68, 71) -->
+          <path
+            d="M 73 71
+               C 73 65 67 62 62 65
+               C 55 69 55 81 66 83
+               C 79 85 87 74 84 62
+               C 81 49 66 47 58 55
+               C 49 64 51 82 67 88
+               C 82 93 93 80 91 63
+               C 89 47 72 39 67 24
+               C 63 14 70 8 75 15
+               C 80 23 73 35 66 47
+               C 61 55 65 78 68 95
+               C 69 102 64 107 58 106
+               C 52 105 51 98 55 96"
+            stroke-width="3.6"
+          />
+          <circle cx="56.5" cy="98.5" r="3.2" fill="#132136" stroke="none"/>
+        </g>
+
+        <!-- Small G-line constellation reference dot on idle -->
+        <circle id="gAnchorGlow" cx="68" cy="71" r="10" fill="none" stroke="#d4aa4f" stroke-width="1.3" stroke-dasharray="2.5 3" opacity="0.65"/>
+
+        <!-- Active target note & ledger line rendered dynamically -->
+        <g id="noteGroup"></g>
+        <!-- On-staff answer hint shown briefly on wrong guess -->
+        <g id="hintGroup"></g>
+      </svg>
+
+      <!-- End-of-round Summary Panel -->
+      <div class="round-summary" id="roundSummary" aria-live="polite">
+        <div class="summary-title" id="summaryTitle">✦ สรุปผลรอบนี้ ✦</div>
+        <div class="summary-score-line">
+          <span class="summary-big" id="summaryNorm">0</span>
+          <span class="summary-denom">/ 100</span>
+        </div>
+        <div class="summary-detail" id="summaryDetail"></div>
+      </div>
+    </section>
+
+    <div class="feedback-bar" id="feedback" aria-live="polite">
+      กด “เริ่มทดสอบความเร็ว” เพื่อเริ่มอ่านโน้ต 60 วินาที
+    </div>
+
+    <!-- 7-Key C–B Musical Deck -->
+    <div class="keys-container" id="keysBox" role="group" aria-label="ปุ่มเลือกชื่อโน้ต C ถึง B"></div>
+
+    <div class="actions-row">
+      <button type="button" class="gold-action-btn" id="startBtn">เริ่มทดสอบความเร็ว</button>
+      <button type="button" class="ghost-action-btn" id="restartBtn" hidden>เริ่มรอบใหม่</button>
+    </div>
+
+    <p class="hint-footer">
+      +10 แต้มดิบต่อข้อที่ถูก • ตอบผิดไม่หักแต้มและลองใหม่ได้<span class="hint-kb" style="white-space: nowrap;"> • คีย์บอร์ด C–B</span>
+    </p>
+  </main>
+
+  <script>
+    'use strict';
+
+    // Exact original 12 staff notes, Y coordinates, ledger flag, solfege, and frequencies
+    const staffNotes = [
+      { name: 'C', octave: 4, solfege: 'DO',  y: 95, ledger: true,  freq: 261.63 },
+      { name: 'D', octave: 4, solfege: 'RE',  y: 89, ledger: false, freq: 293.66 },
+      { name: 'E', octave: 4, solfege: 'MI',  y: 83, ledger: false, freq: 329.63 },
+      { name: 'F', octave: 4, solfege: 'FA',  y: 77, ledger: false, freq: 349.23 },
+      { name: 'G', octave: 4, solfege: 'SOL', y: 71, ledger: false, freq: 392.00 },
+      { name: 'A', octave: 4, solfege: 'LA',  y: 65, ledger: false, freq: 440.00 },
+      { name: 'B', octave: 4, solfege: 'TI',  y: 59, ledger: false, freq: 493.88 },
+      { name: 'C', octave: 5, solfege: 'DO',  y: 53, ledger: false, freq: 523.25 },
+      { name: 'D', octave: 5, solfege: 'RE',  y: 47, ledger: false, freq: 587.33 },
+      { name: 'E', octave: 5, solfege: 'MI',  y: 41, ledger: false, freq: 659.25 },
+      { name: 'F', octave: 5, solfege: 'FA',  y: 35, ledger: false, freq: 698.46 },
+      { name: 'G', octave: 5, solfege: 'SOL', y: 29, ledger: false, freq: 783.99 }
+    ];
+
+    const noteButtons = [
+      { name: 'C', sol: 'DO',  th: 'โด' },
+      { name: 'D', sol: 'RE',  th: 'เร' },
+      { name: 'E', sol: 'MI',  th: 'มี' },
+      { name: 'F', sol: 'FA',  th: 'ฟา' },
+      { name: 'G', sol: 'SOL', th: 'ซอล' },
+      { name: 'A', sol: 'LA',  th: 'ลา' },
+      { name: 'B', sol: 'TI',  th: 'ที' }
+    ];
+
+    const ROUND_SECONDS = 60;
+    const RAW_POINTS_PER_CORRECT = 10;
+    const DOUBLE_CLICK_GUARD_MS = 180;
+    const START_GUARD_MS = 250;
+
+    // Runtime state (strictly local, zero persistence / zero student data)
+    let currentTarget = null;
+    let rawScore = 0;        // exact original score (+10 per correct answer)
+    let wrongCount = 0;      // wrong attempts count for 0–100 normalization
+    let timeLeft = ROUND_SECONDS;
+    let timerId = null;
+    let gameActive = false;
+    let soundEnabled = true;
+    let audioCtx = null;
+    let lastCorrectAt = 0;
+    let lastCorrectKey = null;
+    let lastStartAt = 0;
+    let stageFlashTimer = null;
+    let roundNumber = 0;
+
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    const dom = {
+      root: document.getElementById('gameRoot'),
+      timeCount: document.getElementById('timeCount'),
+      scoreVal: document.getElementById('scoreVal'),
+      normScoreVal: document.getElementById('normScoreVal'),
+      attemptVal: document.getElementById('attemptVal'),
+      timerFill: document.getElementById('timerFill'),
+      staffStage: document.getElementById('staffStage'),
+      staffStatusLabel: document.getElementById('staffStatusLabel'),
+      gAnchorGlow: document.getElementById('gAnchorGlow'),
+      noteGroup: document.getElementById('noteGroup'),
+      hintGroup: document.getElementById('hintGroup'),
+      keysBox: document.getElementById('keysBox'),
+      feedback: document.getElementById('feedback'),
+      startBtn: document.getElementById('startBtn'),
+      restartBtn: document.getElementById('restartBtn'),
+      roundSummary: document.getElementById('roundSummary'),
+      summaryTitle: document.getElementById('summaryTitle'),
+      summaryNorm: document.getElementById('summaryNorm'),
+      summaryDetail: document.getElementById('summaryDetail'),
+      audioToggle: document.getElementById('audioToggle'),
+      audioLabel: document.getElementById('audioLabel'),
+      audioWaves: document.getElementById('audioWaves')
+    };
+
+    function getCounts() {
+      const correctCount = rawScore / RAW_POINTS_PER_CORRECT;
+      const totalAttempts = correctCount + wrongCount;
+      const normalizedScore = totalAttempts > 0
+        ? Math.min(100, Math.max(0, Math.round((correctCount / totalAttempts) * 100)))
+        : 0;
+      return { correctCount, wrongCount, totalAttempts, normalizedScore };
+    }
+
+    function syncDataset() {
+      const c = getCounts();
+      dom.root.dataset.active = String(gameActive);
+      dom.root.dataset.rawScore = String(rawScore);
+      dom.root.dataset.correctCount = String(c.correctCount);
+      dom.root.dataset.wrongCount = String(c.wrongCount);
+      dom.root.dataset.totalAttempts = String(c.totalAttempts);
+      dom.root.dataset.normalizedScore = String(c.normalizedScore);
+      dom.root.dataset.timeLeft = String(timeLeft);
+      if (currentTarget) {
+        dom.root.dataset.currentNote = `${currentTarget.name}${currentTarget.octave}`;
+      } else {
+        delete dom.root.dataset.currentNote;
+      }
+    }
+
+    function renderScoreboard() {
+      const c = getCounts();
+      dom.timeCount.innerHTML = `${timeLeft}<span class="metric-unit">วิ</span>`;
+      dom.scoreVal.textContent = String(rawScore);
+      dom.normScoreVal.innerHTML = `${c.normalizedScore}<span class="metric-unit">/100</span>`;
+      dom.attemptVal.innerHTML = `${c.correctCount}<span class="metric-unit"> / ${c.wrongCount}</span>`;
+
+      const ratio = Math.max(0, Math.min(1, timeLeft / ROUND_SECONDS));
+      dom.timerFill.style.transform = `scaleX(${ratio})`;
+
+      const isCritical = timeLeft <= 5 && gameActive;
+      const isWarn = timeLeft > 5 && timeLeft <= 15 && gameActive;
+      dom.timeCount.classList.toggle('critical', isCritical);
+      dom.timeCount.classList.toggle('warn', isWarn);
+      dom.timerFill.classList.toggle('critical', isCritical);
+      dom.timerFill.classList.toggle('warn', isWarn);
+
+      syncDataset();
+    }
+
+    function setFeedback(text, tone) {
+      dom.feedback.textContent = text;
+      dom.feedback.classList.remove('is-ok', 'is-err', 'is-end');
+      if (tone === 'ok') dom.feedback.classList.add('is-ok');
+      else if (tone === 'err') dom.feedback.classList.add('is-err');
+      else if (tone === 'end') dom.feedback.classList.add('is-end');
+    }
+
+    function flashStage(kind) {
+      clearTimeout(stageFlashTimer);
+      dom.staffStage.classList.remove('flash-correct', 'flash-wrong');
+      // Force reflow so rapid consecutive flashes replay cleanly
+      void dom.staffStage.offsetWidth;
+      dom.staffStage.classList.add(kind === 'ok' ? 'flash-correct' : 'flash-wrong');
+      stageFlashTimer = setTimeout(() => {
+        dom.staffStage.classList.remove('flash-correct', 'flash-wrong');
+      }, 280);
+    }
+
+    // Isolated basic Web Audio synthesis matching original triangle tone parameters
+    function initAudio() {
+      if (!soundEnabled) return false;
+      try {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtor) return false;
+        if (!audioCtx) audioCtx = new AudioCtor();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return true;
+      } catch (_err) {
+        return false;
+      }
+    }
+
+    function playNoteSound(freq) {
+      if (!soundEnabled) return;
+      if (!initAudio() || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.35, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.95);
+      } catch (_err) {
+        // Gracefully ignore audio errors on locked browsers
+      }
+    }
+
+    function toggleAudio() {
+      soundEnabled = !soundEnabled;
+      dom.audioToggle.setAttribute('aria-pressed', String(soundEnabled));
+      dom.audioLabel.textContent = soundEnabled ? 'เสียงเปิด' : 'ปิดเสียง';
+      dom.audioWaves.style.opacity = soundEnabled ? '1' : '0.18';
+      if (soundEnabled) initAudio();
+    }
+
+    function renderButtons() {
+      dom.keysBox.innerHTML = '';
+      noteButtons.forEach(b => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'key-btn';
+        btn.id = `btn-${b.name}`;
+        btn.dataset.note = b.name;
+        btn.setAttribute('aria-label', `${b.name} ${b.sol} (${b.th})`);
+        btn.innerHTML = `<span class="key-letter">${b.name}</span><span class="key-sol">${b.sol}</span><span class="key-th">${b.th}</span>`;
+        btn.addEventListener('click', () => submitNote(b.name, btn));
+        dom.keysBox.appendChild(btn);
+      });
+      setButtonsEnabled(false);
+    }
+
+    function setButtonsEnabled(enabled) {
+      dom.keysBox.querySelectorAll('.key-btn').forEach(btn => {
+        btn.disabled = !enabled;
+      });
+    }
+
+    function clearButtonFlashes() {
+      dom.keysBox.querySelectorAll('.key-btn').forEach(btn => {
+        btn.classList.remove('correct', 'wrong');
+      });
+    }
+
+    function svgEl(tag, attrs) {
+      const el = document.createElementNS(SVG_NS, tag);
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+      return el;
+    }
+
+    function drawNote(noteObj, options = {}) {
+      const g = dom.noteGroup;
+      g.innerHTML = '';
+      dom.hintGroup.innerHTML = '';
+
+      const x = 236;
+      const y = noteObj.y;
+      const isPreview = Boolean(options.preview);
+
+      const wrapper = svgEl('g', {
+        class: isPreview ? '' : 'note-anim-in',
+        style: `transform-origin: ${x}px ${y}px;`
+      });
+
+      // Subtle celestial star halo behind the notehead
+      wrapper.appendChild(svgEl('circle', {
+        cx: x,
+        cy: y,
+        r: 17,
+        fill: '#d4aa4f',
+        opacity: isPreview ? '0.2' : '0.16'
+      }));
+      wrapper.appendChild(svgEl('circle', {
+        cx: x,
+        cy: y,
+        r: 13,
+        fill: 'none',
+        stroke: '#b89242',
+        'stroke-width': '1',
+        'stroke-dasharray': '2.5 2.5',
+        opacity: isPreview ? '0.65' : '0.45'
+      }));
+
+      // Middle C ledger line (exact original ledger rule)
+      if (noteObj.ledger) {
+        wrapper.appendChild(svgEl('line', {
+          x1: x - 20,
+          y1: y,
+          x2: x + 20,
+          y2: y,
+          stroke: '#132136',
+          'stroke-width': 2.5,
+          'stroke-linecap': 'round'
+        }));
+      }
+
+      // Notehead (tilted solid ellipse, authentic music notation angle)
+      wrapper.appendChild(svgEl('ellipse', {
+        cx: x,
+        cy: y,
+        rx: 9.2,
+        ry: 6.6,
+        transform: `rotate(-23 ${x} ${y})`,
+        fill: isPreview ? '#2a4a75' : '#132136'
+      }));
+
+      // Stem (exact original direction rule: y >= 59 up on right, else down on left)
+      if (y >= 59) {
+        wrapper.appendChild(svgEl('line', {
+          x1: x + 8.3,
+          y1: y - 1,
+          x2: x + 8.3,
+          y2: y - 38,
+          stroke: isPreview ? '#2a4a75' : '#132136',
+          'stroke-width': 2.3,
+          'stroke-linecap': 'round'
+        }));
+      } else {
+        wrapper.appendChild(svgEl('line', {
+          x1: x - 8.3,
+          y1: y + 1,
+          x2: x - 8.3,
+          y2: y + 38,
+          stroke: isPreview ? '#2a4a75' : '#132136',
+          'stroke-width': 2.3,
+          'stroke-linecap': 'round'
+        }));
+      }
+
+      g.appendChild(wrapper);
+
+      if (isPreview) {
+        const pillY = Math.max(12, Math.min(96, y - 11));
+        dom.hintGroup.appendChild(svgEl('rect', {
+          x: x + 26,
+          y: pillY,
+          width: 86,
+          height: 22,
+          rx: 11,
+          fill: '#fbf5e6',
+          stroke: '#b89242',
+          'stroke-width': '1.2'
+        }));
+        const previewTag = svgEl('text', {
+          x: x + 69,
+          y: pillY + 15,
+          'text-anchor': 'middle',
+          fill: '#5c461c',
+          'font-family': 'Georgia, serif',
+          'font-size': 11.5,
+          'font-weight': 700
+        });
+        previewTag.textContent = `${noteObj.name}${noteObj.octave} • ${noteObj.solfege}`;
+        dom.hintGroup.appendChild(previewTag);
+      }
+    }
+
+    function showStaffHint(noteObj) {
+      dom.hintGroup.innerHTML = '';
+      const x = 236;
+      const y = noteObj.y;
+      const pill = svgEl('rect', {
+        x: x + 24,
+        y: Math.max(12, Math.min(96, y - 11)),
+        width: 88,
+        height: 22,
+        rx: 11,
+        fill: '#7f1d1d',
+        opacity: '0.94'
+      });
+      const label = svgEl('text', {
+        x: x + 68,
+        y: Math.max(12, Math.min(96, y - 11)) + 15,
+        'text-anchor': 'middle',
+        fill: '#fff5f5',
+        'font-family': 'Georgia, serif',
+        'font-size': 11.5,
+        'font-weight': 700
+      });
+      label.textContent = `${noteObj.name}${noteObj.octave} • ${noteObj.solfege}`;
+      dom.hintGroup.appendChild(pill);
+      dom.hintGroup.appendChild(label);
+    }
+
+    function nextQuestion() {
+      // Exact original anti-repeat rule: never repeat the identical staffNotes item back-to-back
+      let randomNote;
+      do {
+        randomNote = staffNotes[Math.floor(Math.random() * staffNotes.length)];
+      } while (currentTarget && randomNote === currentTarget);
+
+      currentTarget = randomNote;
+      drawNote(currentTarget);
+      syncDataset();
+    }
+
+    function submitNote(guessedName, btn) {
+      if (!gameActive || !currentTarget) return;
+
+      const now = Date.now();
+      // Guard accidental physical double-click/double-tap on the same key right after answering correctly
+      if (lastCorrectKey === guessedName && now - lastCorrectAt < DOUBLE_CLICK_GUARD_MS) {
+        return;
+      }
+
+      // Preserve exact original audio trigger on note submission
+      playNoteSound(currentTarget.freq);
+
+      if (guessedName === currentTarget.name) {
+        rawScore += RAW_POINTS_PER_CORRECT;
+        lastCorrectAt = now;
+        lastCorrectKey = guessedName;
+
+        setFeedback(`✦ ถูกต้อง! ${currentTarget.name} (${currentTarget.solfege}) ✦`, 'ok');
+        flashStage('ok');
+        if (btn) {
+          btn.classList.remove('wrong');
+          btn.classList.add('correct');
+          setTimeout(() => btn.classList.remove('correct'), 200);
+        }
+
+        renderScoreboard();
+        nextQuestion();
+      } else {
+        wrongCount += 1;
+        setFeedback(`❌ โน้ตนี้คือ ${currentTarget.name} (${currentTarget.solfege}) — กดอีกครั้งเพื่อไปต่อ`, 'err');
+        flashStage('err');
+        showStaffHint(currentTarget);
+        if (btn) {
+          btn.classList.remove('correct');
+          btn.classList.add('wrong');
+          setTimeout(() => btn.classList.remove('wrong'), 250);
+        }
+
+        renderScoreboard();
+      }
+    }
+
+    function startGame() {
+      const now = Date.now();
+      if (now - lastStartAt < START_GUARD_MS) return;
+      lastStartAt = now;
+
+      initAudio();
+      clearInterval(timerId);
+      clearButtonFlashes();
+      dom.hintGroup.innerHTML = '';
+      dom.roundSummary.classList.remove('visible');
+      dom.staffStage.classList.remove('flash-correct', 'flash-wrong');
+
+      roundNumber += 1;
+      gameActive = true;
+      rawScore = 0;
+      wrongCount = 0;
+      timeLeft = ROUND_SECONDS;
+      currentTarget = null;
+      lastCorrectAt = 0;
+      lastCorrectKey = null;
+
+      dom.gAnchorGlow.style.opacity = '0.25';
+      dom.staffStatusLabel.textContent = `รอบที่ ${roundNumber} • อ่านชื่อโน้ตบนบรรทัด 5 เส้น`;
+      dom.startBtn.hidden = true;
+      dom.restartBtn.hidden = false;
+      setFeedback('เลือกชื่อโน้ต C–B ให้ตรงกับตำแหน่งบนบรรทัด 5 เส้น', null);
+
+      setButtonsEnabled(true);
+      nextQuestion();
+      renderScoreboard();
+
+      timerId = setInterval(() => {
+        if (!gameActive) {
+          clearInterval(timerId);
+          return;
+        }
+        timeLeft = Math.max(0, timeLeft - 1);
+        renderScoreboard();
+        if (timeLeft <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function endGame() {
+      if (!gameActive) return;
+      clearInterval(timerId);
+      timerId = null;
+      gameActive = false;
+      setButtonsEnabled(false);
+      clearButtonFlashes();
+
+      const c = getCounts();
+      const summaryMsg = c.totalAttempts === 0
+        ? 'พร้อมเริ่มใหม่เมื่อไร กดปุ่มด้านล่างได้เลย'
+        : c.normalizedScore === 100
+          ? 'แม่นยำเต็มร้อย! อ่านโน้ตบนเส้นแห่งดวงดาวได้เฉียบคมมาก'
+          : c.normalizedScore >= 80
+            ? 'ยอดเยี่ยมมาก! อีกนิดเดียวก็จะแม่นยำเต็มร้อย'
+            : 'ฝึกต่อไปอีกนิด ดวงดาวจะสว่างชัดเจนขึ้นแน่นอน';
+
+      dom.summaryTitle.textContent = `✦ หมดเวลา! ${summaryMsg} ✦`;
+      dom.summaryNorm.textContent = String(c.normalizedScore);
+      dom.summaryDetail.innerHTML =
+        `คะแนนดิบ: <strong>${rawScore} แต้ม (${c.correctCount} ข้อ)</strong> • ตอบผิด <strong>${c.wrongCount} ครั้ง</strong><br>` +
+        `รวมตอบทั้งหมด ${c.totalAttempts} ครั้ง (คำนวณแบบ 0–100 จากความแม่นยำ)`;
+
+      dom.roundSummary.classList.add('visible');
+      dom.staffStatusLabel.textContent = 'สิ้นสุดรอบ • กดเล่นใหม่ได้เลย';
+      dom.gAnchorGlow.style.opacity = '0.65';
+      setFeedback(`หมดเวลา! คะแนนดิบ ${rawScore} แต้ม (${c.correctCount} ข้อ) • คะแนนรอบนี้ ${c.normalizedScore}/100`, 'end');
+
+      dom.startBtn.textContent = 'เล่นใหม่อีกครั้ง ➔';
+      dom.startBtn.hidden = false;
+      dom.restartBtn.hidden = true;
+
+      renderScoreboard();
+
+      // Local-only integration event (no network calls, no student data)
+      try {
+        window.dispatchEvent(new CustomEvent('mpplus:roundComplete', {
+          detail: {
+            gameId: 'treble-clef-rush',
+            title: 'นักอ่านเส้นแห่งดวงดาว',
+            rawScore,
+            correctCount: c.correctCount,
+            wrongCount: c.wrongCount,
+            totalAttempts: c.totalAttempts,
+            normalizedScore: c.normalizedScore,
+            roundSeconds: ROUND_SECONDS
+          }
+        }));
+      } catch (_err) {
+        // Ignore if CustomEvent unavailable
+      }
+    }
+
+    // Keyboard support for desktop Mac/PC without interfering with screen readers/modifiers
+    document.addEventListener('keydown', (e) => {
+      if (!gameActive || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      const key = e.key.toUpperCase();
+      if (['C', 'D', 'E', 'F', 'G', 'A', 'B'].includes(key)) {
+        const btn = document.getElementById(`btn-${key}`);
+        if (btn && !btn.disabled) submitNote(key, btn);
+      }
+    });
+
+    // Public read-only inspection API (preserves zero-backend privacy)
+    window.getMPPLUSGameState = () => {
+      const c = getCounts();
+      return {
+        gameId: 'treble-clef-rush',
+        title: 'นักอ่านเส้นแห่งดวงดาว',
+        active: gameActive,
+        timeLeft,
+        rawScore,
+        correctCount: c.correctCount,
+        wrongCount: c.wrongCount,
+        totalAttempts: c.totalAttempts,
+        normalizedScore: c.normalizedScore,
+        currentNote: currentTarget ? { ...currentTarget } : null,
+        soundEnabled,
+        noteCount: staffNotes.length
+      };
+    };
+
+    dom.startBtn.addEventListener('click', startGame);
+    dom.restartBtn.addEventListener('click', startGame);
+    dom.audioToggle.addEventListener('click', toggleAudio);
+
+    // Initialize UI with anchor note G4 preview on the clef line
+    renderButtons();
+    drawNote(staffNotes[4], { preview: true }); // G4 reference note on line 2
+    renderScoreboard();
+  </script>
+</body>
+</html>
